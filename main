@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheklist by nazgul</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --danger: #ef4444;
+      --border: #1f2937;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
+      background: radial-gradient(1200px 600px at 10% -10%, #1f2937, transparent),
+                  radial-gradient(1000px 500px at 110% -20%, #0b1324, transparent),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .nav {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-2);
+      color: white;
+      border-color: var(--accent-2);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+
+    .tabs-content {
+      display: none;
+    }
+
+    .tabs-content.active {
+      display: block;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.0));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 120px 120px;
+      gap: 10px;
+      width: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .row { grid-template-columns: 1fr; }
+    }
+
+    input[type="text"], input[type="search"], select, button {
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      padding: 0 12px;
+      outline: none;
+    }
+
+    input::placeholder { color: #64748b; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform .05s ease, background-color .2s ease, border-color .2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      border-color: #16a34a;
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn-secondary { background: #0b1220; border-color: var(--border); }
+    .btn-danger { background: #211014; border-color: #3f1218; color: #fecaca; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-primary:active, .btn-secondary:active, .btn-danger:active { transform: translateY(1px); }
+
+    .toolbar {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    @media (max-width: 800px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters button { padding: 8px 12px; }
+    .filters button.active { outline: 2px solid var(--accent-2); color: #dbeafe; }
+
+    .stats { color: var(--muted); font-size: 14px; }
+
+    .list {
+      padding: 8px 8px 16px;
+      max-height: 60vh;
+      overflow: auto;
+    }
+
+    .item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      padding: 10px;
+      margin: 8px 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0b1220;
+      align-items: center;
+    }
+
+    .item.completed { opacity: 0.6; }
+    .item .text { word-break: break-word; }
+    .item .text.completed { text-decoration: line-through; color: var(--muted); }
+
+    .actions { display: flex; gap: 6px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+
+    .footer {
+      padding: 12px 24px 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .financial-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto auto;
+      gap: 10px;
+      padding: 12px;
+      margin: 8px 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0b1220;
+      align-items: center;
+    }
+
+    .financial-item .amount {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .financial-item .amount.income {
+      color: #10b981;
+    }
+
+    .financial-item .amount.expense {
+      color: #ef4444;
+    }
+
+    .financial-item .date {
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 80px;
+    }
+
+    .financial-controls .row {
+      grid-template-columns: 1fr 120px 120px 120px;
+    }
+
+    .balance-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .balance-display {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .balance-label {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .balance-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 100px;
+    }
+
+    .balance-amount.negative {
+      color: var(--danger);
+    }
+
+    .balance-input {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .balance-input input {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    @media (max-width: 768px) {
+      .financial-controls .row {
+        grid-template-columns: 1fr;
+      }
+      .financial-item {
+        grid-template-columns: 28px 1fr auto;
+      }
+      .financial-item .date {
+        display: none;
+      }
+      .balance-display {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .balance-input {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+  <body>
+    <nav class="nav">
+      <div class="nav-container">
+        <div class="nav-brand">Cheklist by nazgul</div> 
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-tab="tasks">Задачи</button>
+          <button class="nav-tab" data-tab="finance">Финансы</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Вкладка задач -->
+      <div class="tabs-content active" id="tasks-tab">
+        <div class="card">
+      <header>
+        <div class="title">Чеклист задач</div>
+        <div class="controls">
+          <div class="row">
+            <input id="new-task-input" type="text" placeholder="Новая задача… (Enter чтобы добавить)" />
+            <select id="quick-template">
+              <option value="">Шаблоны</option>
+              <option>Позвонить клиенту</option>
+              <option>Подготовить отчёт</option>
+              <option>Проверить почту</option>
+            </select>
+            <button id="add-btn" class="btn-primary">Добавить</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Поиск по задачам…" />
+        <div class="filters" id="filters">
+          <button data-filter="all" class="btn-secondary active">Все</button>
+          <button data-filter="active" class="btn-secondary">Активные</button>
+          <button data-filter="completed" class="btn-secondary">Выполненные</button>
+        </div>
+        <div class="stats" id="stats">Всего: 0 · Активных: 0 · Выполненных: 0</div>
+      </div>
+
+      <div class="list" id="list">
+        <div class="empty" id="empty">Список пуст. Добавьте первую задачу.</div>
+      </div>
+
+             <div class="footer">
+         <div>
+           <button id="clear-completed" class="btn-danger">Очистить выполненные</button>
+         </div>
+         <button id="export-json" class="btn-ghost">Экспорт JSON</button>
+       </div>
+         </div>
+       </div>
+
+       <!-- Вкладка финансов -->
+      <div class="tabs-content" id="finance-tab">
+        <div class="card">
+          <header>
+            <div class="title">Финансовые задачи</div>
+            <div class="controls financial-controls">
+              <div class="row">
+                <input id="finance-description" type="text" placeholder="Описание финансовой операции…" />
+                <input id="finance-amount" type="number" placeholder="Сумма" step="0.01" />
+                <select id="finance-type">
+                  <option value="expense">Расход</option>
+                  <option value="income">Доход</option>
+                </select>
+                <button id="add-finance-btn" class="btn-primary">Добавить</button>
+              </div>
+            </div>
+          </header>
+
+                     <div class="toolbar">
+             <div class="balance-section">
+               <div class="balance-display">
+                 <span class="balance-label">Текущий баланс:</span>
+                 <span class="balance-amount" id="current-balance">0.00</span>
+                 <button id="reset-balance" class="btn-secondary">Сбросить</button>
+               </div>
+               <div class="balance-input">
+                 <input id="balance-adjustment" type="number" placeholder="Корректировка баланса" step="0.01" />
+                 <button id="apply-balance" class="btn-primary">Применить</button>
+               </div>
+             </div>
+             <input id="finance-search" type="search" placeholder="Поиск по описанию…" />
+             <div class="filters" id="finance-filters">
+               <button data-filter="all" class="btn-secondary active">Все</button>
+               <button data-filter="income" class="btn-secondary">Доходы</button>
+               <button data-filter="expense" class="btn-secondary">Расходы</button>
+             </div>
+             <div class="stats" id="finance-stats">Всего: 0 · Доходы: 0 · Расходы: 0</div>
+           </div>
+
+          <div class="list" id="finance-list">
+            <div class="empty" id="finance-empty">Список пуст. Добавьте первую финансовую операцию.</div>
+          </div>
+
+          <div class="footer">
+            <div>
+              <button id="clear-finance-completed" class="btn-danger">Очистить выполненные</button>
+            </div>
+            <button id="export-finance-json" class="btn-ghost">Экспорт JSON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <script>
+    (function() {
+      const storageKey = 'checklist.tasks.v1';
+      const listEl = document.getElementById('list');
+      const emptyEl = document.getElementById('empty');
+      const inputEl = document.getElementById('new-task-input');
+      const addBtn = document.getElementById('add-btn');
+      const filtersEl = document.getElementById('filters');
+      const statsEl = document.getElementById('stats');
+      const searchEl = document.getElementById('search');
+      const clearCompletedBtn = document.getElementById('clear-completed');
+      const exportBtn = document.getElementById('export-json');
+      const templateSelect = document.getElementById('quick-template');
+
+      // Финансовые элементы
+      const financeListEl = document.getElementById('finance-list');
+      const financeEmptyEl = document.getElementById('finance-empty');
+      const financeDescriptionEl = document.getElementById('finance-description');
+      const financeAmountEl = document.getElementById('finance-amount');
+      const financeTypeEl = document.getElementById('finance-type');
+      const addFinanceBtn = document.getElementById('add-finance-btn');
+      const financeFiltersEl = document.getElementById('finance-filters');
+      const financeStatsEl = document.getElementById('finance-stats');
+      const financeSearchEl = document.getElementById('finance-search');
+      const clearFinanceCompletedBtn = document.getElementById('clear-finance-completed');
+      const exportFinanceBtn = document.getElementById('export-finance-json');
+
+      // Элементы баланса
+      const currentBalanceEl = document.getElementById('current-balance');
+      const resetBalanceBtn = document.getElementById('reset-balance');
+      const balanceAdjustmentEl = document.getElementById('balance-adjustment');
+      const applyBalanceBtn = document.getElementById('apply-balance');
+
+      // Навигация
+      const navTabs = document.querySelectorAll('.nav-tab');
+      const tabContents = document.querySelectorAll('.tabs-content');
+
+      let tasks = [];
+      let financialTasks = [];
+      let currentBalance = 0;
+      let filter = 'all';
+      let search = '';
+      let financeFilter = 'all';
+      let financeSearch = '';
+
+                   function save() {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+        localStorage.setItem('checklist.finance.v1', JSON.stringify(financialTasks));
+        localStorage.setItem('checklist.balance.v1', currentBalance.toString());
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        } catch {}
+        return [];
+      }
+
+      function loadFinance() {
+        try {
+          const raw = localStorage.getItem('checklist.finance.v1');
+          if (!raw) return [];
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        } catch {}
+        return [];
+      }
+
+      function loadBalance() {
+        try {
+          const raw = localStorage.getItem('checklist.balance.v1');
+          if (raw) {
+            const balance = parseFloat(raw);
+            if (!isNaN(balance)) return balance;
+          }
+        } catch {}
+        return 0;
+      }
+
+      function generateId() {
+        return 't_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+      }
+
+      function addTask(text) {
+        const trimmed = String(text || '').trim();
+        if (!trimmed) return;
+        tasks.unshift({ id: generateId(), text: trimmed, completed: false, createdAt: Date.now() });
+        save();
+        render();
+      }
+
+      function updateTask(id, fields) {
+        const idx = tasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        tasks[idx] = { ...tasks[idx], ...fields };
+        save();
+        render();
+      }
+
+      function deleteTask(id) {
+        tasks = tasks.filter(t => t.id !== id);
+        save();
+        render();
+      }
+
+      function clearCompleted() {
+        tasks = tasks.filter(t => !t.completed);
+        save();
+        render();
+      }
+
+      function getFilteredTasks() {
+        const q = search.trim().toLowerCase();
+        return tasks.filter(t => {
+          const byFilter = filter === 'all' ? true : filter === 'active' ? !t.completed : t.completed;
+          const bySearch = q ? t.text.toLowerCase().includes(q) : true;
+          return byFilter && bySearch;
+        });
+      }
+
+      function updateStats() {
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const active = total - completed;
+        statsEl.textContent = `Всего: ${total} · Активных: ${active} · Выполненных: ${completed}`;
+      }
+
+      // Финансовые функции
+      function addFinancialTask(description, amount, type) {
+        const trimmed = String(description || '').trim();
+        if (!trimmed || !amount) return;
+        financialTasks.unshift({ 
+          id: generateId(), 
+          description: trimmed, 
+          amount: parseFloat(amount), 
+          type: type, 
+          completed: false, 
+          createdAt: Date.now() 
+        });
+        save();
+        renderFinance();
+      }
+
+      function updateFinancialTask(id, fields) {
+        const idx = financialTasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        financialTasks[idx] = { ...financialTasks[idx], ...fields };
+        save();
+        renderFinance();
+      }
+
+      function deleteFinancialTask(id) {
+        financialTasks = financialTasks.filter(t => t.id !== id);
+        save();
+        renderFinance();
+      }
+
+      function clearFinancialCompleted() {
+        financialTasks = financialTasks.filter(t => !t.completed);
+        save();
+        renderFinance();
+      }
+
+      function getFilteredFinancialTasks() {
+        const q = financeSearch.trim().toLowerCase();
+        return financialTasks.filter(t => {
+          const byFilter = financeFilter === 'all' ? true : t.type === financeFilter;
+          const bySearch = q ? t.description.toLowerCase().includes(q) : true;
+          return byFilter && bySearch;
+        });
+      }
+
+      function updateFinancialStats() {
+        const total = financialTasks.length;
+        const income = financialTasks.filter(t => t.type === 'income' && !t.completed).length;
+        const expense = financialTasks.filter(t => t.type === 'expense' && !t.completed).length;
+        const totalIncome = financialTasks.filter(t => t.type === 'income' && !t.completed).reduce((sum, t) => sum + t.amount, 0);
+        const totalExpense = financialTasks.filter(t => t.type === 'expense' && !t.completed).reduce((sum, t) => sum + t.amount, 0);
+        const calculatedBalance = totalIncome - totalExpense;
+        const totalBalance = currentBalance + calculatedBalance;
+        
+        financeStatsEl.textContent = `Всего: ${total} · Доходы: ${income} (${totalIncome.toFixed(2)}) · Расходы: ${expense} (${totalExpense.toFixed(2)}) · Баланс: ${totalBalance.toFixed(2)}`;
+        updateBalanceDisplay(totalBalance);
+      }
+
+      function updateBalanceDisplay(balance) {
+        currentBalanceEl.textContent = balance.toFixed(2);
+        currentBalanceEl.className = 'balance-amount' + (balance < 0 ? ' negative' : '');
+      }
+
+      function adjustBalance(amount) {
+        currentBalance += parseFloat(amount);
+        save();
+        updateFinancialStats();
+        balanceAdjustmentEl.value = '';
+      }
+
+      function resetBalance() {
+        currentBalance = 0;
+        save();
+        updateFinancialStats();
+      }
+
+      function createItemElement(task) {
+        const row = document.createElement('div');
+        row.className = 'item' + (task.completed ? ' completed' : '');
+        row.dataset.id = task.id;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.addEventListener('change', () => updateTask(task.id, { completed: checkbox.checked }));
+
+        const text = document.createElement('div');
+        text.className = 'text' + (task.completed ? ' completed' : '');
+        text.textContent = task.text;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-secondary';
+        editBtn.textContent = 'Изменить';
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Удалить';
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(checkbox);
+        row.appendChild(text);
+        row.appendChild(actions);
+
+        function startEdit() {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = task.text;
+          input.style.width = '100%';
+          text.replaceWith(input);
+          input.focus();
+          input.selectionStart = input.value.length;
+
+          function finish(commit) {
+            const newVal = commit ? input.value.trim() : task.text;
+            if (commit && newVal && newVal !== task.text) {
+              updateTask(task.id, { text: newVal });
+            } else {
+              render();
+            }
+          }
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') finish(true);
+            if (e.key === 'Escape') finish(false);
+          });
+          input.addEventListener('blur', () => finish(true));
+        }
+
+        editBtn.addEventListener('click', startEdit);
+        text.addEventListener('dblclick', startEdit);
+        delBtn.addEventListener('click', () => deleteTask(task.id));
+
+        return row;
+      }
+
+      function createFinancialItemElement(task) {
+        const row = document.createElement('div');
+        row.className = 'financial-item' + (task.completed ? ' completed' : '');
+        row.dataset.id = task.id;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.addEventListener('change', () => updateFinancialTask(task.id, { completed: checkbox.checked }));
+
+        const description = document.createElement('div');
+        description.className = 'text' + (task.completed ? ' completed' : '');
+        description.textContent = task.description;
+
+        const amount = document.createElement('div');
+        amount.className = 'amount ' + task.type;
+        amount.textContent = (task.type === 'expense' ? '-' : '+') + task.amount.toFixed(2);
+
+        const date = document.createElement('div');
+        date.className = 'date';
+        date.textContent = new Date(task.createdAt).toLocaleDateString('ru-RU');
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-secondary';
+        editBtn.textContent = 'Изменить';
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-danger';
+        delBtn.textContent = 'Удалить';
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(checkbox);
+        row.appendChild(description);
+        row.appendChild(amount);
+        row.appendChild(date);
+        row.appendChild(actions);
+
+        function startEdit() {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = task.description;
+          input.style.width = '100%';
+          description.replaceWith(input);
+          input.focus();
+          input.selectionStart = input.value.length;
+
+          function finish(commit) {
+            const newVal = commit ? input.value.trim() : task.description;
+            if (commit && newVal && newVal !== task.description) {
+              updateFinancialTask(task.id, { description: newVal });
+            } else {
+              renderFinance();
+            }
+          }
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') finish(true);
+            if (e.key === 'Escape') finish(false);
+          });
+          input.addEventListener('blur', () => finish(true));
+        }
+
+        editBtn.addEventListener('click', startEdit);
+        description.addEventListener('dblclick', startEdit);
+        delBtn.addEventListener('click', () => deleteFinancialTask(task.id));
+
+        return row;
+      }
+
+      function render() {
+        const data = getFilteredTasks();
+        listEl.innerHTML = '';
+        if (!data.length) {
+          emptyEl.style.display = 'block';
+          listEl.appendChild(emptyEl);
+        } else {
+          emptyEl.style.display = 'none';
+          data.forEach(task => listEl.appendChild(createItemElement(task)));
+        }
+        updateStats();
+      }
+
+      function renderFinance() {
+        const data = getFilteredFinancialTasks();
+        financeListEl.innerHTML = '';
+        if (!data.length) {
+          financeEmptyEl.style.display = 'block';
+          financeListEl.appendChild(financeEmptyEl);
+        } else {
+          financeEmptyEl.style.display = 'none';
+          data.forEach(task => financeListEl.appendChild(createFinancialItemElement(task)));
+        }
+        updateFinancialStats();
+      }
+
+      // Events
+      addBtn.addEventListener('click', () => {
+        addTask(inputEl.value);
+        inputEl.value = '';
+        inputEl.focus();
+      });
+
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          addTask(inputEl.value);
+          inputEl.value = '';
+        }
+      });
+
+      templateSelect.addEventListener('change', () => {
+        if (templateSelect.value) {
+          addTask(templateSelect.value);
+          templateSelect.value = '';
+        }
+      });
+
+      filtersEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        filter = btn.dataset.filter;
+        [...filtersEl.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+
+      searchEl.addEventListener('input', () => {
+        search = searchEl.value;
+        render();
+      });
+
+      clearCompletedBtn.addEventListener('click', () => clearCompleted());
+
+      exportBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'checklist.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Навигация
+      navTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const targetTab = tab.dataset.tab;
+          
+          // Обновляем активную вкладку
+          navTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          
+          // Показываем нужный контент
+          tabContents.forEach(content => {
+            content.classList.remove('active');
+            if (content.id === targetTab + '-tab') {
+              content.classList.add('active');
+            }
+          });
+        });
+      });
+
+      // Финансовые события
+      addFinanceBtn.addEventListener('click', () => {
+        addFinancialTask(financeDescriptionEl.value, financeAmountEl.value, financeTypeEl.value);
+        financeDescriptionEl.value = '';
+        financeAmountEl.value = '';
+        financeTypeEl.focus();
+      });
+
+      financeDescriptionEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          addFinancialTask(financeDescriptionEl.value, financeAmountEl.value, financeTypeEl.value);
+          financeDescriptionEl.value = '';
+          financeAmountEl.value = '';
+        }
+      });
+
+      financeFiltersEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        financeFilter = btn.dataset.filter;
+        [...financeFiltersEl.querySelectorAll('button')].forEach(b => b.classList.toggle('active', b === btn));
+        renderFinance();
+      });
+
+      financeSearchEl.addEventListener('input', () => {
+        financeSearch = financeSearchEl.value;
+        renderFinance();
+      });
+
+      clearFinanceCompletedBtn.addEventListener('click', () => clearFinancialCompleted());
+
+      exportFinanceBtn.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(financialTasks, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'finance-checklist.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // События баланса
+      resetBalanceBtn.addEventListener('click', () => resetBalance());
+
+      applyBalanceBtn.addEventListener('click', () => {
+        const amount = balanceAdjustmentEl.value;
+        if (amount && !isNaN(parseFloat(amount))) {
+          adjustBalance(amount);
+        }
+      });
+
+      balanceAdjustmentEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const amount = balanceAdjustmentEl.value;
+          if (amount && !isNaN(parseFloat(amount))) {
+            adjustBalance(amount);
+          }
+        }
+      });
+
+      // Init
+      tasks = load();
+      financialTasks = loadFinance();
+      currentBalance = loadBalance();
+      render();
+      renderFinance();
+    })();
+  </script>
+</body>
+</html>
+
+
